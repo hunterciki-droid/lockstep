@@ -1,60 +1,83 @@
 import './index.css';
 
-import { navigateTo } from '@devvit/web/client';
-import { context, requestExpandedMode } from '@devvit/web/client';
-import { StrictMode } from 'react';
+import { navigateTo, requestExpandedMode } from '@devvit/web/client';
+import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { SplashResponse } from '../shared/types/api.ts';
+import { apiGet } from './lib/api.ts';
+import { MiniBoard } from './components/MiniBoard.tsx';
 
 export const Splash = () => {
+  const [data, setData] = useState<SplashResponse | null>(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    apiGet<SplashResponse>('/api/splash')
+      .then((d) => {
+        if (!cancelled) setData(d);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   return (
-    <div className="flex relative flex-col justify-center items-center min-h-screen gap-4 bg-white dark:bg-gray-900">
-      <img
-        className="object-contain w-1/2 max-w-[250px] mx-auto"
-        src="/snoo.png"
-        alt="Snoo"
-      />
-      <div className="flex flex-col items-center gap-2">
-        <h1 className="text-2xl font-bold text-center text-gray-900 dark:text-white">
-          Hey {context.username ?? 'user'} 👋
-        </h1>
-        <p className="text-base text-center text-gray-600 dark:text-gray-300">
-          Edit{' '}
-          <span className="bg-[#e5ebee] dark:bg-gray-700 px-1 py-0.5 rounded">
-            src/client/splash.tsx
-          </span>{' '}
-          to get started.
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-paper p-4 text-ink dark:bg-night dark:text-cream">
+      <h1 className="text-2xl font-bold tracking-tight">
+        Lockstep <span className="text-brand">#Daily</span>
+      </h1>
+      {!data && !error && <p className="text-sm text-ink/60 dark:text-cream/60">Loading today’s puzzle…</p>}
+      {error && (
+        <p className="text-center text-sm text-ink/70 dark:text-cream/70">
+          Couldn’t load today’s puzzle — tap Play and try again in the game view.
         </p>
-      </div>
-      <div className="flex items-center justify-center mt-5">
-        <button
-          className="flex items-center justify-center bg-[#d93900] dark:bg-orange-600 text-white w-auto h-10 rounded-full cursor-pointer transition-colors px-4 hover:bg-[#c23300] dark:hover:bg-orange-700"
-          onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
-        >
-          Tap to Start
-        </button>
-      </div>
-      <footer className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-3 text-[0.8em] text-gray-600 dark:text-gray-400">
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://developers.reddit.com/docs')}
-        >
-          Docs
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://www.reddit.com/r/Devvit')}
-        >
-          r/Devvit
-        </button>
-        <span className="text-gray-300 dark:text-gray-600">|</span>
-        <button
-          className="cursor-pointer hover:text-gray-900 dark:hover:text-white transition-colors"
-          onClick={() => navigateTo('https://discord.com/invite/R7yu2wh9Qz')}
-        >
-          Discord
-        </button>
-      </footer>
+      )}
+      {data && (
+        <>
+          <MiniBoard blocks={data.blocks} tokens={data.tokens} />
+          <p className="text-center text-base font-bold">
+            Lockstep #{data.puzzleNo} · {data.label} · Par {data.par}
+          </p>
+          <p className="text-center text-sm text-ink/70 dark:text-cream/70">
+            {data.stats.started} playing · {data.stats.solvedPct}% solved
+            {data.first ? ` · first to par: u/${data.first.username}` : ''}
+          </p>
+          {data.me && data.me.status !== 'new' && (
+            <p className="text-center text-sm">
+              {data.me.status === 'solved'
+                ? `You solved it in ${data.me.score} ★${data.me.stars ?? 0}`
+                : 'You gave up on this one'}{' '}
+              · 🔥 {data.me.streak} day streak
+            </p>
+          )}
+          {data.me && data.me.status === 'new' && data.me.streak > 0 && (
+            <p className="text-center text-sm">
+              🔥 {data.me.streak} day streak{data.me.atRisk ? ' — solve today or it ends' : ''}
+            </p>
+          )}
+          {data.mode === 'archive' && data.todayPostUrl && (
+            <button
+              className="cursor-pointer text-sm font-bold text-royal underline dark:text-sun"
+              onClick={() => navigateTo(data.todayPostUrl ?? '')}
+            >
+              This is an older puzzle — play today’s →
+            </button>
+          )}
+        </>
+      )}
+      <button
+        className="mt-1 cursor-pointer rounded-full bg-brand px-8 py-3 text-base font-bold text-white shadow-md"
+        onClick={(e) => requestExpandedMode(e.nativeEvent, 'game')}
+      >
+        Play
+      </button>
+      <p className="text-center text-xs text-ink/50 dark:text-cream/50">
+        One swipe moves every piece. Park each piece on its pad.
+      </p>
     </div>
   );
 };
@@ -62,5 +85,5 @@ export const Splash = () => {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Splash />
-  </StrictMode>
+  </StrictMode>,
 );

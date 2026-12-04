@@ -1,1 +1,34 @@
 @import 'tailwindcss';
+
+/* Risograph theme (SPEC §2.12 Day 4): warm paper, pink/blue/sun accents. */
+@theme {
+  --color-paper: #f5f0e6;
+  --color-night: #121218;
+  --color-ink: #16161d;
+  --color-cream: #f5f0e6;
+  --color-brand: #ff3d7f;
+  --color-royal: #2556f5;
+  --color-sun: #ffb800;
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.shake {
+  animation: board-shake 0.3s ease-in-out;
+}
+
+/* The board handles its own swipes; stop the page scrolling under a finger. */
+.board-touch {
+  touch-action: none;
+}

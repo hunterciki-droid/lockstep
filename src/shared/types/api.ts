@@ -1,5 +1,5 @@
 // API shapes shared by client and server (SPEC §2.6, §2.10).
-import type { Puzzle } from '../engine/rules.ts';
+import type { Puzzle, Token } from '../engine/rules.ts';
 
 export type PuzzlePublic = Omit<Puzzle, 'solution'>;
 
@@ -63,6 +63,8 @@ export type SplashResponse = {
   par: number;
   dow: number;
   mode: 'live' | 'archive';
+  blocks: string;
+  tokens: Token[];
   stats: { started: number; solvedPct: number };
   first: { username: string; at: number } | null;
   me: {
@@ -88,4 +90,62 @@ export type InitResponse = {
   todayPostUrl: string | null;
   now: number;
   nextResetAt: number;
+};
+
+export type ProgressResponse = {
+  moves: number;
+  play: PlayState;
+};
+
+export type SolveResponse = {
+  play: PlayState;
+  user: UserPublic;
+  stats: DayStatsPublic;
+  leaderboard: LeaderboardPublic | null;
+  solution: string;
+};
+
+export type GiveupResponse = {
+  play: PlayState;
+  user: UserPublic;
+  stats: DayStatsPublic;
+  solution: string;
+};
+
+export type CommentResponse = {
+  commentId: string;
+};
+
+export type FlairResponse = {
+  flairOn: boolean;
+};
+
+export type TutorialResponse = {
+  tutorial: boolean;
+};
+
+export type ForgeResponse = {
+  postUrl: string;
+};
+
+export type ProgressRequest = {
+  log: string;
+};
+
+export type SolveRequest = {
+  log: string;
+  clientElapsedMs: number;
+};
+
+export type GiveupRequest = {
+  log: string;
+};
+
+export type FlairRequest = {
+  on: boolean;
+};
+
+export type ForgeRequest = {
+  blocks: string;
+  tokens: { id: string; start: number; pad: number }[];
 };

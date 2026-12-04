@@ -1,30 +1,39 @@
+// App-install trigger: create today's daily post (no recap) (SPEC §2.6).
 import { Hono } from 'hono';
 import type { OnAppInstallRequest, TriggerResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
-import { createPost } from '../core/post';
+import { createDailyPost } from '../core/post.ts';
+import { todayKey } from '../core/puzzle.ts';
 
 export const triggers = new Hono();
 
 triggers.post('/on-app-install', async (c) => {
+  const input = await c.req.json<OnAppInstallRequest>().catch(() => null);
   try {
-    const post = await createPost();
-    const input = await c.req.json<OnAppInstallRequest>();
-
+    const result = await createDailyPost(
+      context.subredditName,
+      todayKey(Date.now()),
+      Date.now(),
+    );
+    if (!result) {
+      return c.json<TriggerResponse>(
+        { status: 'error', message: 'Failed to create post' },
+        400,
+      );
+    }
+    const triggerType = input === null ? 'unknown' : input.type;
     return c.json<TriggerResponse>(
       {
         status: 'success',
-        message: `Post created in subreddit ${context.subredditName} with id ${post.id} (trigger: ${input.type})`,
+        message: `Post created in subreddit ${context.subredditName} with id ${result.postId} (trigger: ${triggerType})`,
       },
-      200
+      200,
     );
   } catch (error) {
     console.error(`Error creating post: ${error}`);
     return c.json<TriggerResponse>(
-      {
-        status: 'error',
-        message: 'Failed to create post',
-      },
-      400
+      { status: 'error', message: 'Failed to create post' },
+      400,
     );
   }
 });

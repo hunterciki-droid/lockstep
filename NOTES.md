@@ -80,3 +80,34 @@ Local build + engine + bank do NOT need Reddit login.
   commit as a successful snapshot.
 - No sync record was created (failed write never advances the record).
 - Do NOT retry create_repository (same 403) or push_files until the App has access.
+
+## Day 2 status — DONE 4 Dec ~14:00 WIB (server routes + playable GameApp)
+- Server (Hono): `src/server/core/{keys,puzzle,user,play,stats,flair,post,recap}.ts`
+  + `routes/api.ts` (GET /api/splash, GET /api/init, POST /api/progress,
+  /api/solve, /api/giveup, /api/comment, /api/flair, /api/tutorial, /api/forge)
+  + `routes/scheduler.ts` (POST /internal/scheduler/daily-post, idempotent,
+  posts recap comment on yesterday's post as APP + distinguish, best-effort)
+  + `routes/menu.ts` (post-today) + `routes/triggers.ts` (on-app-install).
+  `routes/forms.ts` + template `src/shared/api.ts` + `useCounter.ts` deleted.
+- Client (React): `lib/api.ts` (ApiRequestError, JSON boundary is the only
+  `any`), `lib/replay.ts` (lightweight positions/moves/hints, no dist table),
+  `hooks/{useInit,useGame,useSwipe,useKeyboard}`, `components/{Board,
+  MiniBoard, ResultCard, TutorialOverlay, ParRoutePlayer}`, splash.tsx +
+  game.tsx rewritten, index.css risograph theme (paper #F5F0E6, ink #16161D,
+  pink #FF3D7F, blue #2556F5, sun #FFB800).
+- devvit.json: permissions redis + reddit scope user; scheduler daily-post
+  0 0 * * * + retries 5 0 * * * / 30 0 * * *; menu post-today only; forms removed.
+- Verifikasi: test:unit 6/6 PASS, test:types PASS, lint clean, build PASS.
+  Client bundles: splash default.js ~1.6 KB gz, game.js ~6.7 KB gz (budgets
+  60 KB / 250 KB). 20 sample bank solutions grep'd in dist/client: 0 leaks.
+- Fixes along the way: tools/tsconfig.server.json include now covers
+  src/server/data/*.json (TS6307); isPostId guard for submitComment's
+  `t3_${string}` type; SplashResponse gained blocks+tokens for the mini board.
+- NOT done (Day 3): stats/leaderboard/streak polish in ResultCard is wired
+  but the Day-3 items (streak display details, splash polish, scheduler
+  verification, forge builder UI — server endpoint exists, no client form yet).
+  Upload/playtest still blocked on Reddit login (see BLOCKER above).
+- ⚠️ `.github/workflows/ci.yaml` was NOT touched this session (task rule).
+  The `- parallel:` block in it is suspected invalid for GitHub Actions
+  (steps must be a list of step objects) — verify/fix before relying on CI.
+

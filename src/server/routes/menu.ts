@@ -1,42 +1,30 @@
+// Moderator menu: post today's Lockstep (SPEC §2.6, §2.12 Day 3).
 import { Hono } from 'hono';
 import type { UiResponse } from '@devvit/web/shared';
 import { context } from '@devvit/web/server';
-import { createPost } from '../core/post';
+import { createDailyPost } from '../core/post.ts';
+import { todayKey } from '../core/puzzle.ts';
 
 export const menu = new Hono();
 
-menu.post('/post-create', async (c) => {
+menu.post('/post-today', async (c) => {
   try {
-    const post = await createPost();
-
+    const result = await createDailyPost(
+      context.subredditName,
+      todayKey(Date.now()),
+      Date.now(),
+    );
+    if (!result) {
+      return c.json<UiResponse>({ showToast: 'Could not create today’s post' }, 400);
+    }
     return c.json<UiResponse>(
       {
-        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${post.id}`,
+        navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${result.postId}`,
       },
-      200
+      200,
     );
   } catch (error) {
     console.error(`Error creating post: ${error}`);
-    return c.json<UiResponse>(
-      {
-        showToast: 'Failed to create post',
-      },
-      400
-    );
+    return c.json<UiResponse>({ showToast: 'Failed to create post' }, 400);
   }
-});
-
-menu.post('/example-form', async (c) => {
-  return c.json<UiResponse>(
-    {
-      showForm: {
-        name: 'exampleForm',
-        form: {
-          title: 'Example form',
-          fields: [{ name: 'message', label: 'Message', type: 'string' }],
-        },
-      },
-    },
-    200
-  );
 });

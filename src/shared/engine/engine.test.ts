@@ -9,7 +9,7 @@ import { dowFor, puzzleNoFor } from '../date.ts';
 
 const EMPTY_BLOCKS = '.'.repeat(49);
 
-test('step: wall desyncs pieces moving together', () => {
+void test('step: wall desyncs pieces moving together', () => {
   // A at (0,0)=0, B at (0,1)=1. Move R: A->1 blocked by B's final? Order R:
   // descending col: B first (col 1) -> 2, then A (col 0) -> 1. Both move.
   const cellMove = buildCellMove(EMPTY_BLOCKS);
@@ -19,7 +19,7 @@ test('step: wall desyncs pieces moving together', () => {
   assert.deepEqual(stepPositions([0, 1], cellMove, 'U'), [0, 1]);
 });
 
-test('step: block stops only the piece that hits it', () => {
+void test('step: block stops only the piece that hits it', () => {
   // Block at cell 2 (row 0, col 2). A at 0, B at 1, move R:
   // B first -> target 2 is a block, stays at 1. A -> target 1 is B's final cell, stays at 0.
   const blocks = '..#' + '.'.repeat(46);
@@ -29,7 +29,7 @@ test('step: block stops only the piece that hits it', () => {
   assert.deepEqual(stepPositions([0, 8], cellMove, 'R'), [1, 9]);
 });
 
-test('solver: goal has dist 0, solution reaches goal', () => {
+void test('solver: goal has dist 0, solution reaches goal', () => {
   const table = computeDist(EMPTY_BLOCKS, [48, 40], 2);
   assert.equal(table.dist[table.goalCode], 0);
   // [0,1] cannot reach [48,40] on an empty board (only 441/2401 states can:
@@ -61,7 +61,7 @@ test('solver: goal has dist 0, solution reaches goal', () => {
   assert.equal(replay.moves, sol.length);
 });
 
-test('generator: deterministic, par in range, solution solves at par', () => {
+void test('generator: deterministic, par in range, solution solves at par', () => {
   const a = generatePuzzle('2026-12-08');
   const b = generatePuzzle('2026-12-08');
   if (a === null || b === null) throw new Error('generate failed');
@@ -79,7 +79,7 @@ test('generator: deterministic, par in range, solution solves at par', () => {
   assert.equal([...replay.grid].length, a.puzzle.par);
 });
 
-test('log: undo, reset, hint, no-op', () => {
+void test('log: undo, reset, hint, no-op', () => {
   const puzzle = generatePuzzle('2026-12-07')!.puzzle;
   const sol = puzzle.solution;
   // Undo after first move: positions back to start, moves still counted.
@@ -102,7 +102,7 @@ test('log: undo, reset, hint, no-op', () => {
   assert.equal(replayLog(puzzle, sol).solved, true);
 });
 
-test('generator: whole first week generates in range', () => {
+void test('generator: whole first week generates in range', () => {
   for (let day = 1; day <= 7; day++) {
     const key = `2026-12-0${day}`;
     const res = generatePuzzle(key);

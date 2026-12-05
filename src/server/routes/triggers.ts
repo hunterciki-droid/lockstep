@@ -22,10 +22,13 @@ triggers.post('/on-app-install', async (c) => {
       );
     }
     const triggerType = input === null ? 'unknown' : input.type;
+    const message = result.created
+      ? `Post created in subreddit ${context.subredditName} with id ${result.postId} (trigger: ${triggerType})`
+      : `Today's post already exists in subreddit ${context.subredditName} with id ${result.postId} (trigger: ${triggerType})`;
     return c.json<TriggerResponse>(
       {
         status: 'success',
-        message: `Post created in subreddit ${context.subredditName} with id ${result.postId} (trigger: ${triggerType})`,
+        message,
       },
       200,
     );

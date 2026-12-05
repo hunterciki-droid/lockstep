@@ -19,6 +19,9 @@ menu.post('/post-today', async (c) => {
     }
     return c.json<UiResponse>(
       {
+        showToast: result.created
+          ? `Lockstep #${result.puzzle.puzzleNo} is live`
+          : `Lockstep #${result.puzzle.puzzleNo} was already posted`,
         navigateTo: `https://reddit.com/r/${context.subredditName}/comments/${result.postId}`,
       },
       200,

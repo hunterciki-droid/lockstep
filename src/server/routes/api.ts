@@ -173,6 +173,7 @@ api.get('/splash', async (c) => {
       status: play?.status ?? 'new',
       stars: play?.stars ?? null,
       score: play?.score ?? null,
+      moves: play?.moves ?? null,
     };
   }
   return c.json<SplashResponse>({

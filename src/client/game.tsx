@@ -14,6 +14,7 @@ import { useInit } from './hooks/useInit.ts';
 import { useKeyboard } from './hooks/useKeyboard.ts';
 import { useSwipe } from './hooks/useSwipe.ts';
 import { Board } from './components/Board.tsx';
+import { ForgeEditor } from './components/ForgeEditor.tsx';
 import { ResultCard } from './components/ResultCard.tsx';
 import { TutorialOverlay } from './components/TutorialOverlay.tsx';
 
@@ -69,6 +70,7 @@ function GameScreen({ init, reload }: { init: InitResponse; reload: () => void }
   const [commentId, setCommentId] = useState(init.play?.commentId ?? null);
   const [commentBusy, setCommentBusy] = useState(false);
   const [giveUpArmed, setGiveUpArmed] = useState(false);
+  const [showForge, setShowForge] = useState(false);
 
   const closeHelp = () => {
     setShowHelp(false);
@@ -292,6 +294,18 @@ function GameScreen({ init, reload }: { init: InitResponse; reload: () => void }
             commentBusy={commentBusy}
             commentPosted={commentId !== null}
           />
+        )}
+
+        {loggedIn && init.mode === 'live' && game.done?.status === 'solved' && (
+          <>
+            <button
+              className="cursor-pointer rounded-full border border-ink/20 px-4 py-2 text-sm font-bold dark:border-white/20"
+              onClick={() => setShowForge((v) => !v)}
+            >
+              {showForge ? 'Hide Forge builder' : 'Forge a board'}
+            </button>
+            {showForge && <ForgeEditor />}
+          </>
         )}
 
         {loggedIn && init.mode === 'live' && (

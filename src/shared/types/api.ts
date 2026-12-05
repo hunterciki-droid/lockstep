@@ -73,6 +73,7 @@ export type SplashResponse = {
     status: PlayStatus;
     stars: number | null;
     score: number | null;
+    moves: number | null;
   } | null;
   todayPostUrl: string | null;
   now: number;

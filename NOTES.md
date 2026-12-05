@@ -103,10 +103,52 @@ Local build + engine + bank do NOT need Reddit login.
 - Fixes along the way: tools/tsconfig.server.json include now covers
   src/server/data/*.json (TS6307); isPostId guard for submitComment's
   `t3_${string}` type; SplashResponse gained blocks+tokens for the mini board.
-- NOT done (Day 3): stats/leaderboard/streak polish in ResultCard is wired
-  but the Day-3 items (streak display details, splash polish, scheduler
-  verification, forge builder UI — server endpoint exists, no client form yet).
-  Upload/playtest still blocked on Reddit login (see BLOCKER above).
+## Day 3 status — DONE 5 Dec ~10:30 WIB (streak/splash/forge/scheduler)
+- ResultCard: 3 stat tiles (Moves/par, Time/score, Streak 🔥N Best M) per SPEC
+  §2.7; at-risk banner when `user.atRisk` (grace-window solve: yesterday's
+  puzzle solved, today not done yet); "First solver today!" when rank 1 else
+  "Better than X% of today's solvers" (X from leaderboard.me.rank /
+  stats.solved). Streak/best/atRisk all server-computed in UserPublic — no new
+  endpoint.
+- Splash (§2.7): Row1 wordmark + #N chip + 🔥 streak chip (amber outline when
+  at risk); Row2 MiniBoard 120px + day · label / Par / played · solved% /
+  first-to-par; Row3 state-aware button (Play / Continue · N moves / ★★☆
+  Solved in N · See results / See results / Practice #N + "Play today's →"
+  for archive); footer countdown "New puzzle in 5h 12m" (30s tick, from
+  nextResetAt). Server: SplashResponse.me gained `moves` (from play) so the
+  button can show real move counts. Splash bundle default.js ~2.0 KB gz
+  (budget 60 KB); game.js ~8.6 KB gz (budget 250 KB).
+- ForgeEditor (P1, new src/client/components/ForgeEditor.tsx): 7x7 click grid
+  (Block / Start / Pad tools, piece A/B/C selector, 2/3-piece toggle, Clear),
+  local validation (K=2/3, all placed, unique starts/pads, no start on pad,
+  no token on block), live par preview via shared computeDist/distOf (no bank
+  import), POST /api/forge, shows postUrl + "Open your Forge post →" or the
+  server error. Wired in game.tsx behind a "Forge a board" toggle, shown only
+  when logged in + live mode + today's daily solved (server still enforces
+  solved-today + 1/day quota + par 6–30).
+- Scheduler verification (code review vs SPEC §2.6, installed @devvit/reddit
+  types): crons 0/5/30 0 * * * ✓; idempotent via daypost NX + 60s day lock ✓;
+  recap as APP + `comment.distinguish(true)` = distinguish + sticky per
+  Comment.d.ts:208 ✓; install trigger no recap ✓; menu mods-only + navigateTo
+  ✓. FIXED (small, clear): menu.ts now also returns showToast (spec: "same +
+  toast with navigation"); triggers.ts success message now says "already
+  exists" when createDailyPost returns created:false. OPEN (noted, not fixed):
+  (a) if the 00:00 run creates the post but the recap throws, retries return
+  'exists' and the recap is never retried — no recap-done marker exists;
+  (b) crash between submitCustomPost and dayPostKey NX set could double-post
+  (day lock is only 60s); (c) recap text adds "(Tue Dec 8)" date vs spec's
+  bare format — cosmetic only.
+- Verifikasi: test:types PASS, lint clean, test:unit 6/6 PASS, build PASS.
+  All 212 bank solution strings grep'd in dist/client: 0 leaks. (The word
+  "solution" appears in game.js only as the post-solve response field handled
+  for ParRoutePlayer — by design, not a bank leak.)
+- Pre-existing uncommitted change NOT by Day 3: devvit.json `name` was
+  "lockstep" in git, working tree has "lockstep-daily" (renamed during Day 2
+  sync/browser work). Left untouched, not committed with Day 3.
+- Local git head before Day 3 was a682e6b (task brief said e4fbab1d — stale
+  hash; message matches "Day 2: server routes + playable GameApp").
+- NOT done (Day 4): visual identity/motion/dark mode/fonts/a11y, Tutorial +
+  HelpSheet polish, device QA. Upload/playtest still blocked on Reddit login.
 - ⚠️ `.github/workflows/ci.yaml` was NOT touched this session (task rule).
   The `- parallel:` block in it is suspected invalid for GitHub Actions
   (steps must be a list of step objects) — verify/fix before relying on CI.
